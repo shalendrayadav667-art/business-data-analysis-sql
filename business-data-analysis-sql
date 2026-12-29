@@ -1,0 +1,76 @@
+-- 1. TABLES BANANA
+CREATE TABLE customers (
+  customer_id INT PRIMARY KEY,
+  name VARCHAR(50),
+  city VARCHAR(50)
+);
+
+CREATE TABLE products (
+  product_id INT PRIMARY KEY,
+  product_name VARCHAR(50),
+  category VARCHAR(50),
+  price INT
+);
+
+CREATE TABLE orders (
+  order_id INT PRIMARY KEY,
+  customer_id INT,
+  product_id INT,
+  quantity INT,
+  order_date DATE
+);
+
+-- 2. SAMPLE DATA DAALNA
+INSERT INTO customers VALUES
+(1,'Nidhi','Delhi'), (2,'Riya','Mumbai'), (3,'Aarav','Delhi'),
+(4,'Rohan','Jaipur'), (5,'Priya','Mumbai'), (6,'Kabir','Delhi');
+
+INSERT INTO products VALUES
+(101,'Laptop','Electronics',50000),
+(102,'Mobile','Electronics',20000),
+(103,'Chair','Furniture',3000),
+(104,'Table','Furniture',5000),
+(105,'Headphones','Electronics',2000);
+
+INSERT INTO orders VALUES
+(1,1,101,1,'2026-01-05'), (2,2,102,2,'2026-01-06'),
+(3,1,105,2,'2026-01-07'), (4,3,103,4,'2026-01-08'),
+(5,4,102,1,'2026-01-09'), (6,5,101,1,'2026-01-10'),
+(7,2,104,1,'2026-01-11'), (8,6,102,3,'2026-01-12'),
+(9,3,105,5,'2026-01-13'), (10,1,103,2,'2026-01-14');
+
+-- 3. BASIC QUERIES - SELECT, WHERE, ORDER BY
+SELECT * FROM customers;
+SELECT * FROM products WHERE category = 'Electronics';
+SELECT * FROM orders ORDER BY order_date DESC;
+
+-- 4. AGGREGATE FUNCTIONS
+SELECT COUNT(*) AS total_orders FROM orders;
+SELECT SUM(price * quantity) AS total_revenue
+FROM orders JOIN products ON orders.product_id = products.product_id;
+SELECT AVG(price * quantity) AS avg_order_value
+FROM orders JOIN products ON orders.product_id = products.product_id;
+
+-- 5. GROUP BY - Category wise Sales
+SELECT category, SUM(price * quantity) AS revenue, COUNT(*) AS total_orders
+FROM orders JOIN products ON orders.product_id = products.product_id
+GROUP BY category ORDER BY revenue DESC;
+
+-- 6. GROUP BY - City wise Sales
+SELECT city, SUM(price * quantity) AS revenue
+FROM orders
+JOIN customers ON orders.customer_id = customers.customer_id
+JOIN products ON orders.product_id = products.product_id
+GROUP BY city ORDER BY revenue DESC;
+
+-- 7. JOIN - Top Customers
+SELECT name, city, SUM(price * quantity) AS total_spent
+FROM orders
+JOIN customers ON orders.customer_id = customers.customer_id
+JOIN products ON orders.product_id = products.product_id
+GROUP BY name, city ORDER BY total_spent DESC;
+
+-- 8. JOIN - Best Selling Product
+SELECT product_name, SUM(quantity) AS total_qty, SUM(price * quantity) AS revenue
+FROM orders JOIN products ON orders.product_id = products.product_id
+GROUP BY product_name ORDER BY revenue DESC;
